@@ -1,0 +1,35 @@
+# Normalise line endings for text files (source, config, scripts, documentation).
+* text=auto
+
+# Unreal binary assets and media are stored with Git LFS.
+# Git LFS must be installed BEFORE binary assets are added or cloned
+# (see Documentation/08_YedeklemePlani.md and Scripts/SetupEnvironment.ps1).
+*.uasset filter=lfs diff=lfs merge=lfs -text
+*.umap   filter=lfs diff=lfs merge=lfs -text
+*.fbx    filter=lfs diff=lfs merge=lfs -text
+*.obj    filter=lfs diff=lfs merge=lfs -text
+*.png    filter=lfs diff=lfs merge=lfs -text
+*.jpg    filter=lfs diff=lfs merge=lfs -text
+*.jpeg   filter=lfs diff=lfs merge=lfs -text
+*.tga    filter=lfs diff=lfs merge=lfs -text
+*.exr    filter=lfs diff=lfs merge=lfs -text
+*.hdr    filter=lfs diff=lfs merge=lfs -text
+*.psd    filter=lfs diff=lfs merge=lfs -text
+*.blend  filter=lfs diff=lfs merge=lfs -text
+*.ma     filter=lfs diff=lfs merge=lfs -text
+*.mb     filter=lfs diff=lfs merge=lfs -text
+*.wav    filter=lfs diff=lfs merge=lfs -text
+*.ogg    filter=lfs diff=lfs merge=lfs -text
+*.mp3    filter=lfs diff=lfs merge=lfs -text
+*.flac   filter=lfs diff=lfs merge=lfs -text
+*.ttf    filter=lfs diff=lfs merge=lfs -text
+*.otf    filter=lfs diff=lfs merge=lfs -text
+*.bin    filter=lfs diff=lfs merge=lfs -text
+*.pak    filter=lfs diff=lfs merge=lfs -text
+*.ucas   filter=lfs diff=lfs merge=lfs -text
+*.utoc   filter=lfs diff=lfs merge=lfs -text
+
+# Keep shell and batch scripts executable / LF.
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

@@ -1,0 +1,53 @@
+# ---- Unreal Engine generated folders -------------------------------------------------------
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/*/Binaries/
+Plugins/*/DerivedDataCache/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+
+# ---- IDE / editor files ---------------------------------------------------------------------
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.aps
+*.xcodeproj/
+*.xcworkspace/
+
+# ---- Compiled output -------------------------------------------------------------------------
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.target
+*.modules
+*.o
+*.a
+
+# ---- Packaging output ------------------------------------------------------------------------
+Saved/StagedBuilds/
+Saved/Cooked/
+Saved/Logs/
+Saved/Config/
+Saved/Autosaves/
+Saved/Crashes/
+
+# ---- Operating system ------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- NightPatrol -----------------------------------------------------------------------------
+Logs/
+Tests/HostSim/build/
+*.log
