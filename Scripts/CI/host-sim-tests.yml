@@ -1,0 +1,33 @@
+# Runs the engine-independent simulation tests (swing physics, anchor selection, city layout).
+# These tests need only a C++20 compiler, not Unreal Engine, so they run on GitHub-hosted runners.
+name: Host Sim Tests
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host-sim-tests:
+    name: NightPatrolSim host tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install a C++ compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++
+
+      - name: Build and run the simulation tests
+        run: bash Tests/HostSim/run_host_tests.sh
+
+      - name: Upload the test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-sim-test-log
+          path: Tests/HostSim/build/host_sim_tests.log
+          if-no-files-found: warn

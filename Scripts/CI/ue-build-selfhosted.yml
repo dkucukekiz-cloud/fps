@@ -1,0 +1,56 @@
+# Optional: compiles the Unreal project on a self-hosted Windows runner.
+#
+# GitHub-hosted runners do not have Unreal Engine and cannot be used for an engine build.
+# To use this workflow:
+#   1. Install Unreal Engine 5.8 and Visual Studio 2022 (C++ tools) on a Windows machine.
+#   2. Register that machine as a self-hosted runner with the labels: self-hosted, Windows, UE5
+#   3. Set the repository variable NP_ENGINE_ROOT (for example C:\Program Files\Epic Games\UE_5.8)
+# The workflow only runs when started manually; it never runs on push.
+name: UE Build (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build target
+        required: true
+        default: Editor
+        type: choice
+        options: [ Editor, Game ]
+      configuration:
+        description: Configuration
+        required: true
+        default: Development
+        type: choice
+        options: [ Debug, Development, Shipping ]
+
+jobs:
+  ue-build:
+    runs-on: [ self-hosted, Windows, UE5 ]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Show engine location
+        shell: pwsh
+        run: |
+          if (-not $env:NP_ENGINE_ROOT) { throw 'NP_ENGINE_ROOT is not set on this runner.' }
+          Write-Host "Engine: $env:NP_ENGINE_ROOT"
+
+      - name: Generate project files
+        shell: cmd
+        run: Scripts\GenerateProjectFiles.bat
+
+      - name: Build
+        shell: cmd
+        run: Scripts\BuildGame.bat ${{ inputs.target }} ${{ inputs.configuration }}
+
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-build-logs
+          path: Logs/
+          if-no-files-found: warn
