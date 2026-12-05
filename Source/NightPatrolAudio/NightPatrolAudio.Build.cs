@@ -13,7 +13,8 @@ public class NightPatrolAudio : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
-			"NightPatrol"
+			"NightPatrol",
+			"NightPatrolSim"
 		});
 	}
 }

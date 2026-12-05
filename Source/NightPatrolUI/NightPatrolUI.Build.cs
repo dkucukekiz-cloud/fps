@@ -16,7 +16,11 @@ public class NightPatrolUI : ModuleRules
 			"Slate",
 			"SlateCore",
 			"UMG",
-			"NightPatrol"
+			"NightPatrol",
+			"NightPatrolSim",
+			"NightPatrolHero",
+			"NightPatrolMissions",
+			"NightPatrolWorld"
 		});
 	}
 }

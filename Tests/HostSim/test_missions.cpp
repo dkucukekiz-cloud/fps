@@ -417,6 +417,59 @@ NP_TEST(SideActivities_TimeOutAndDespawn)
 	CHECK(Far.GetActive().empty());
 }
 
+NP_TEST(SideActivities_PlacedActivities)
+{
+	FNPSideActivityDirector Director;
+	FNPRandom Random(17);
+
+	// No automatic spawning: only the placed activities exist.
+	FNPSideActivityConfig Config = Director.GetConfig();
+	Config.MaxActive = 0;
+	Config.SpawnIntervalSeconds = 1.0e9;
+	Director.SetConfig(Config);
+
+	const FVector Location(1234.0, -5678.0, 90.0);
+	const int32 First = Director.AddActivity(ENPSideActivityKind::HostageRescue, Location);
+	const int32 Second = Director.AddActivity(ENPSideActivityKind::Collectible, Location, 30.0);
+	CHECK(First > 0 && Second > First);
+	CHECK(Director.GetActive().size() == 2);
+
+	const FNPSideActivityInstance* Placed = Director.Find(First);
+	CHECK(Placed != nullptr);
+	if (Placed != nullptr)
+	{
+		CHECK(Placed->Kind == ENPSideActivityKind::HostageRescue);
+		CHECK(Placed->Location == Location);
+		// TimeLimitSeconds <= 0 uses the kind's default limit.
+		CHECK_NEAR(Placed->TimeLimitSeconds, FNPSideActivityDirector::GetTimeLimitSeconds(ENPSideActivityKind::HostageRescue), 1.0e-9);
+	}
+	const FNPSideActivityInstance* Custom = Director.Find(Second);
+	CHECK(Custom != nullptr);
+	if (Custom != nullptr)
+	{
+		CHECK_NEAR(Custom->TimeLimitSeconds, 30.0, 1.0e-9);
+	}
+
+	// A collectible that is resolved successfully is counted.
+	CHECK(Director.Resolve(Second, true) == FNPSideActivityDirector::GetXP(ENPSideActivityKind::Collectible));
+	CHECK(Director.GetCollectiblesFound() == 1);
+	CHECK(Director.GetActive().size() == 1);
+
+	// An unknown id resolves to nothing.
+	CHECK(Director.Resolve(Second, true) == 0);
+
+	// Placed activities time out like spawned ones: 30 s is not enough for the 180 s hostage rescue.
+	CHECK(Director.Tick(30.0, Location, Random).ExpiredIds.empty());
+	const FNPSideActivityTickResult Result = Director.Tick(151.0, Location, Random);
+	CHECK(Result.ExpiredIds.size() == 1);
+	if (Result.ExpiredIds.size() == 1)
+	{
+		CHECK(Result.ExpiredIds[0] == First);
+	}
+	CHECK(Director.GetActive().empty());
+	CHECK(Director.GetResolvedCount() == 1);
+}
+
 NP_TEST(SideActivities_Deterministic)
 {
 	auto Run = [](uint64 Seed) -> std::vector<int32>

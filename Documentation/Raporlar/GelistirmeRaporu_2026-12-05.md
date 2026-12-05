@@ -33,19 +33,24 @@
   - Ortam denetimi ve erişim raporu
   - Donanım uygunluk analizi
   - UE 5.8 proje iskeleti (`.uproject`, hedefler, 9 modül, yapılandırma)
-  - `NightPatrolSim`: ağ sallanma fiziği, bağlantı noktası seçimi, şehir yerleşim üreticisi
+  - `NightPatrolSim`: sallanma fiziği, bağlantı noktası seçimi, şehir üreticisi, görev grafiği, ilerleme, dövüş kuralları, yapay zekâ kuralları, zaman/hava durumu, trafik grafiği
   - `NightPatrol`: oyun örneği, kayıt sistemi, ayarlar
-  - `NightPatrolHero`: kahraman, kamera, girdi, sallanma bileşeni
+  - `NightPatrolHero`: kahraman, kamera, girdi, sallanma, dövüş, ilerleme
+  - `NightPatrolWorld`: dünya alt sistemi, şehir kurucu, gökyüzü denetleyicisi
+  - `NightPatrolAI`: düşman karakteri, yapay zekâ denetleyicisi, düşman grubu
+  - `NightPatrolMissions`: görev alt sistemi
+  - `NightPatrolAudio`: ses kütüphanesi ve ses alt sistemi
+  - `NightPatrolUI`: tuval HUD'u
   - `NightPatrolGame`: oyun modu, oyuncu denetleyicisi
-  - 29 ana bilgisayar testi (hepsi geçti)
-  - 8 kurulum/derleme/test/paketleme/yedekleme betiği
+  - 123 ana bilgisayar testi (hepsi geçti)
+  - Kurulum/derleme/test/paketleme/yedekleme betikleri
   - Belgeler, asset manifesti, lisans durumu, test planı, yedekleme planı
 - Devam eden: Aşama 2 hazırlığı (harita, karakter varlıkları, animasyon altyapısı)
-- Bekleyen: Aşama 2-9 (duvar hareketleri, dövüş, Spider-Sense, açık dünya, hikâye, ilerleme, görsel-işitsel kalite, kalite kontrol, teslimat)
+- Bekleyen: Aşama 2-9 (karakter ve düşman varlıkları, ağ görseli, gerçek şehir varlıkları, trafik, yayalar, hikâye akışları, görsel-işitsel kalite, kalite kontrol, teslimat)
 - Engellenen: UE5 derlemesi ve editör doğrulaması (kullanıcı müdahalesi gerekiyor)
 
 **TEST:**
-- Başarılı: 29 ana bilgisayar simülasyon testi, 105 kontrol (`NightPatrolSim`; g++ 12.2 ile bu ortamda çalıştırıldı)
+- Başarılı: 123 ana bilgisayar simülasyon testi, 26156 kontrol (`NightPatrolSim`; g++ 12.2 ile bu ortamda çalıştırıldı)
 - Başarısız: 0 (son çalıştırmada)
 - Test edilmedi: Bütün UE C++ derlemesi, UE otomasyon testleri, editör açılışı, oynanış, kamera, kayıt, performans, paketleme, PowerShell ve batch betikleri, GitHub Actions
 
@@ -57,13 +62,14 @@
 | UE C++ kodu derlenemiyor | MSVC ve UnrealBuildTool yok | Kod, gerçek UE5 API'leri kullanılarak yazıldı; bağımsız modül g++ ile derlendi | Kullanıcı `Scripts\BuildGame.bat` çalıştırır; hata metni paylaşılır ve düzeltilir |
 | İkili varlıklar (`.uasset`, `.umap`) üretilemiyor | Ortam yalnızca metin dosyası üretebiliyor | Blueprint tasarım belgesi yazıldı | Kullanıcı editörde oluşturur veya varlıkları içe aktarır |
 | Sarkaç çözücüsünde enerji kaybı | İlk entegrasyon yöntemi her adımda enerji kaybediyordu | Velocity Verlet + konum tabanlı izdüşüme geçildi | Kalan sönüm %0.04 düzeyinde; alt adım ayarıyla azaltılabilir |
+| Push reddedildi | GitHub App'in `workflows` izni yok; `.github/workflows/` altında dosya oluşturulamıyor | İş akışları `Scripts/CI/` altına taşındı | Kullanıcı `Scripts/CI/README.md` içindeki adımlarla etkinleştirir |
 | Fikrî mülkiyet riski | Spider-Man ve ilgili karakterler lisanslıdır | Kod ve varlık katmanı nötr tutuldu; özgün karakter adları kullanıldı | Yayın öncesi hukuki değerlendirme |
 
 **TESLİMAT:**
-- Oluşturulan dosyalar: 80+ dosya (kaynak kodu, yapılandırma, betikler, belgeler, testler, iş akışları). Tam liste depodadır.
+- Oluşturulan dosyalar: 130+ dosya (kaynak kodu, yapılandırma, betikler, belgeler, testler). Tam liste depodadır.
 - Proje yolu: `/home/user/fps` (GitHub: `dkucukekiz-cloud/fps`, dal `arena/9ce4a6c4-fps`)
 - Build durumu: DERLENMEDİ (UE ortamı yok). Bağımsız simülasyon modülü derlendi ve test edildi.
-- ZIP durumu: Bu turda oluşturulmadı. Kaynak proje GitHub'dadır; ZIP gerektiğinde üretilir.
-- GitHub durumu: Commit ve push bu turun sonunda yapılır.
+- ZIP durumu: Oluşturulmadı. Kaynak proje GitHub'dadır; ZIP gerektiğinde üretilir.
+- GitHub durumu: Dal `origin/arena/9ce4a6c4-fps` üzerine gönderildi.
 
-**SONUÇ:** Proje tamamlanmış değildir ve tamamlanmış gibi sunulmamaktadır. Aşama 1 (ortam, motor erişimi, mimari, altyapı) bu ortamda yapılabildiği kadarıyla tamamlanmıştır. Sıradaki adım, kullanıcının bilgisayarında derleme ve ilk oynanış doğrulamasıdır.
+**SONUÇ:** Proje tamamlanmış değildir ve tamamlanmış gibi sunulmamaktadır. Aşama 1 (ortam, motor erişimi, mimari, altyapı) ve Aşama 2'nin kod kısmı (oynanış sistemleri) bu ortamda yapılabildiği kadarıyla tamamlanmıştır. Sıradaki adım, kullanıcının bilgisayarında derleme ve ilk oynanış doğrulamasıdır.

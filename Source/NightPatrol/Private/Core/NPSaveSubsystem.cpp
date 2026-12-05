@@ -242,7 +242,7 @@ bool UNPSaveSubsystem::WriteSlotMeta(const FString& SlotName, const UNPSaveGame*
 	Meta->PlayTimeSeconds = SaveGame->PlayTimeSeconds;
 	Meta->SaveVersion = SaveGame->SaveVersion;
 	Meta->CurrentChapter = SaveGame->CurrentChapter;
-	Meta->CurrentMissionId = SaveGame->CurrentMissionId;
+	Meta->CurrentMissionId = FName(*FString::FromInt(SaveGame->ActiveMissionId));
 	Meta->bIsAutoSave = (SlotName == AutoSaveSlotName);
 
 	return UGameplayStatics::SaveGameToSlot(Meta, MakeMetaSlotName(SlotName), 0);

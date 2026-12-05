@@ -51,35 +51,57 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|World")
 	ENPWeatherType Weather = ENPWeatherType::Clear;
 
+	// --- Story (written by UNPMissionSubsystem) --------------------------------------------------
+
+	/** Act of the first unfinished mission (1..5, 6 = story complete). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
 	int32 CurrentChapter = 0;
 
+	/** Main mission in progress (0 = none). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
-	FName CurrentMissionId = NAME_None;
+	int32 ActiveMissionId = 0;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
-	TMap<FName, ENPMissionProgressState> MissionStates;
+	TArray<int32> CompletedMissionIds;
 
-	/** Generic counters owned by feature subsystems (skill levels, statistics, currency). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
-	TMap<FName, int32> ProgressCounters;
+	/** Progress of the active mission's objectives, aligned with its objective list. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
+	TArray<int32> ActiveObjectiveCounts;
 
-	/** Ids of collected items. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
-	TArray<FName> CollectedIds;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
+	int32 SideActivitiesResolved = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Story")
+	int32 SideActivitiesSucceeded = 0;
+
+	// --- Hero progression (written by UNPProgressionSubsystem) -----------------------------------
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
-	TArray<FName> UnlockedCostumes;
+	int32 HeroLevel = 1;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
-	FName EquippedCostumeId = NAME_None;
+	int32 HeroXP = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	int32 SkillPoints = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	TArray<int32> UnlockedSkillIds;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	TArray<int32> UnlockedCostumeIds;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	int32 EquippedCostumeId = 1;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	int32 Collectibles = 0;
+
+	// --- Map -------------------------------------------------------------------------------------
 
 	/** Ids of discovered districts and points of interest (map fog of war). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Map")
 	TArray<FName> DiscoveredIds;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Save|Progress")
-	TArray<FName> CompletedActivityIds;
 };
 
 /** Small metadata object stored next to every save so that the slot list loads quickly. */

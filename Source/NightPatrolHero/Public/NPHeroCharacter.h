@@ -10,6 +10,7 @@
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class UNPCombatComponent;
 class UNPHeroInputConfig;
 class UNPSwingComponent;
 class USpringArmComponent;
@@ -37,6 +38,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "NightPatrol|Hero")
 	UNPSwingComponent* GetSwingComponent() const { return SwingComponent; }
+
+	UFUNCTION(BlueprintPure, Category = "NightPatrol|Hero")
+	UNPCombatComponent* GetCombatComponent() const { return CombatComponent; }
 
 	UFUNCTION(BlueprintPure, Category = "NightPatrol|Hero")
 	UCameraComponent* GetFollowCamera() const { return FollowCamera; }
@@ -68,6 +72,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "NightPatrol|Input")
 	bool bInvertLookY = false;
 
+	/** Horizontal launch speed of a dodge (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "NightPatrol|Combat", meta = (ClampMin = "0.0"))
+	float DodgeSpeed = 1100.0f;
+
+	/** Small upward launch so that a dodge clears low obstacles (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "NightPatrol|Combat", meta = (ClampMin = "0.0"))
+	float DodgeUpSpeed = 180.0f;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -78,6 +90,12 @@ protected:
 	UFUNCTION()
 	void HandleSettingsChanged(const FNPSettings& NewSettings);
 
+	UFUNCTION()
+	void HandleStatsChanged();
+
+	UFUNCTION()
+	void HandleHeroDefeated();
+
 	void Input_Move(const FInputActionValue& Value);
 	void Input_MoveCompleted(const FInputActionValue& Value);
 	void Input_Look(const FInputActionValue& Value);
@@ -87,6 +105,11 @@ protected:
 	void Input_SwingCompleted(const FInputActionValue& Value);
 	void Input_SprintStarted(const FInputActionValue& Value);
 	void Input_SprintCompleted(const FInputActionValue& Value);
+	void Input_LightAttack(const FInputActionValue& Value);
+	void Input_HeavyAttack(const FInputActionValue& Value);
+	void Input_WebShot(const FInputActionValue& Value);
+	void Input_Finisher(const FInputActionValue& Value);
+	void Input_Dodge(const FInputActionValue& Value);
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "NightPatrol|Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
@@ -96,6 +119,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "NightPatrol|Traversal")
 	TObjectPtr<UNPSwingComponent> SwingComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "NightPatrol|Combat")
+	TObjectPtr<UNPCombatComponent> CombatComponent;
 
 	/** Active mapping context (authored asset or runtime generated). */
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "NightPatrol|Input")
@@ -115,6 +141,21 @@ protected:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> SprintAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> LightAttackAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> HeavyAttackAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> WebShotAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> FinisherAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> DodgeAction;
 
 	FVector2D MoveInput = FVector2D::ZeroVector;
 	bool bSwingHeld = false;

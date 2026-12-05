@@ -292,16 +292,21 @@ bool FNPHeroCombat::ApplyAttack(FNPHeroCombatState& State, const FNPCombatTuning
 	ApplyDamageToEnemy(Enemy, Damage, Attack->StaggerDamage, Tuning, OutResult);
 	OutResult.bWasStealthHit = bStealthHit;
 
+	RegisterHit(State, Tuning, Stats, *Attack);
+	return true;
+}
+
+void FNPHeroCombat::RegisterHit(FNPHeroCombatState& State, const FNPCombatTuning& Tuning, const FNPHeroStats& Stats, const FNPAttackDef& Attack)
+{
 	// Combo and focus.
 	State.ComboCount = FMath::Min(Tuning.MaxComboCount, State.ComboCount + 1);
 	State.ComboTimer = Tuning.ComboTimeoutSeconds;
-	State.Focus = FMath::Min(State.MaxFocus, State.Focus + Attack->FocusGain * Stats.FocusGainScale);
+	State.Focus = FMath::Min(State.MaxFocus, State.Focus + Attack.FocusGain * Stats.FocusGainScale);
 
-	if (Attack->bIsFinisher)
+	if (Attack.bIsFinisher)
 	{
 		State.Health = FMath::Min(State.MaxHealth, State.Health + GetFinisherHealAmount(Stats) * State.MaxHealth);
 	}
-	return true;
 }
 
 void FNPHeroCombat::InitEnemyVitals(FNPEnemyVitals& Vitals, double MaxHealth, double MaxStagger, double StaggerResistance)

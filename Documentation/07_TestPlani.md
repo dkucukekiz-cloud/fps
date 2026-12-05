@@ -20,10 +20,10 @@
 | Açık dünya (yerleşim verisi) | PASSED | - | Bkz. bölüm 2 |
 | Açık dünya (sahne) | NOT TESTED | - | Sahne kurulmadı |
 | Zaman, hava durumu, trafik grafiği | PASSED | 1 test başarısızdı, düzeltildi | Bkz. bölüm 2 |
-| Görevler (oyun içi) | NOT TESTED | - | Henüz uygulanmadı |
-| Boss savaşları | NOT TESTED | - | Henüz uygulanmadı |
+| Görevler (oyun içi) | NOT TESTED | - | Oyun çalıştırılmadı |
+| Boss savaşları | NOT TESTED | - | Oyun çalıştırılmadı |
 | Ses ve müzik | NOT TESTED | - | Varlıklar yok |
-| Menü ve UI | NOT TESTED | - | Henüz uygulanmadı |
+| Menü ve UI | NOT TESTED | - | HUD kodu yazıldı, oyun çalıştırılmadı |
 | Kayıt sistemi | NOT TESTED | - | UE derlemesi yapılmadı |
 | Performans | NOT TESTED | - | Oyun çalıştırılmadı |
 | Windows EXE | NOT TESTED | - | Paketleme yapılmadı |
@@ -33,19 +33,19 @@
 
 **Komut:** `bash Tests/HostSim/run_host_tests.sh`
 **Derleyici:** g++ 12.2.0, `-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow`
-**Sonuç:** 122 test, 26.139 kontrol, 0 başarısız, 0 derleyici uyarısı.
+**Sonuç:** 123 test, 26.156 kontrol, 0 başarısız, 0 derleyici uyarısı.
 
 Bu testler `NightPatrolSim` modülünün gerçek kaynak dosyalarını derler. Unreal Engine gerektirmezler ve motorla ilgili hiçbir şeyi doğrulamazlar.
 
 | Test dosyası | Test | Kontrol | Kapsam |
 | --- | --- | --- | --- |
 | `test_main.cpp` | 29 | 105 | Ağ fiziği, bağlantı noktası seçimi, şehir yerleşimi |
-| `test_missions.cpp` | 18 | 869 | 31 ana görev, hedefler, yan etkinlikler |
+| `test_missions.cpp` | 19 | 886 | 31 ana görev, hedefler, yan etkinlikler |
 | `test_progression.cpp` | 10 | 336 | XP, seviye, yetenek ağacı, kostümler |
 | `test_combat.cpp` | 19 | 236 | Saldırılar, kombo, kaçınma, Spider-Sense, odak, düşman canı |
 | `test_ai.cpp` | 24 | 999 | Arketipler, algılama, karar verme, saldırı jetonları, boss modelleri |
 | `test_world.cpp` | 22 | 23.594 | Güneş modeli, saat, hava durumu, trafik grafiği |
-| **Toplam** | **122** | **26.139** | |
+| **Toplam** | **123** | **26.156** | |
 
 ### Ağ fiziği (12 test)
 
@@ -72,9 +72,9 @@ Arama yönü geometrisi, ileri ve yukarıdaki noktanın tercih edilmesi, sağ-so
 
 Dünya boyutu (3.6 km), en az 1500 bina, binaların çakışmaması, blok içinde kalması, yollara taşmaması, sokak ve bulvar açıklığının korunması, parklarda bina olmaması, dünya sınırları, kat ve yükseklik tutarlılığı, bölgeye göre yükseklik sıralaması, bütün bölge ve simge bina türlerinin bulunması, determinizm, farklı tohumların farklı şehir üretmesi.
 
-### Görevler (18 test)
+### Görevler (19 test)
 
-Katalogda tam 31 görev ve beş bölüm; her görevde benzersiz hedefler; ön koşulların zincir oluşturması; beş boss görevi; bölüm sonu görevleri; yeni oyun durumu; aynı anda tek ana görev; hedef ilerlemesi ve tamamlama; isteğe bağlı hedefin tamamlamayı engellememesi; olay türüyle birden çok hedefin ilerlemesi; başarısız görevin yeniden oynanabilmesi; 31 görevin baştan sona oynanması; kayıt aktarımı ve bozuk kaydın onarılması; yan etkinliklerin dünya içinde ve doğru uzaklıkta doğması; XP ve sayaçlar; zaman aşımı ve uzaklaşınca kaldırılma; determinizm; tür dağılımı.
+Katalogda tam 31 görev ve beş bölüm; her görevde benzersiz hedefler; ön koşulların zincir oluşturması; beş boss görevi; bölüm sonu görevleri; yeni oyun durumu; aynı anda tek ana görev; hedef ilerlemesi ve tamamlama; isteğe bağlı hedefin tamamlamayı engellememesi; olay türüyle birden çok hedefin ilerlemesi; başarısız görevin yeniden oynanabilmesi; 31 görevin baştan sona oynanması; kayıt aktarımı ve bozuk kaydın onarılması; yan etkinliklerin dünya içinde ve doğru uzaklıkta doğması; XP ve sayaçlar; zaman aşımı ve uzaklaşınca kaldırılma; determinizm; tür dağılımı; seçilen tür ve konumda etkinlik yerleştirme (`AddActivity`) ve yerleştirilen etkinliğin zaman aşımı.
 
 ### İlerleme (10 test)
 
@@ -107,6 +107,7 @@ Arketip tablosu; boss eşlemesi; görüş konisi ve menzili; görüş koşullar�
 | Beceri ağacı kilidi testte yanlış sırayla açılıyordu | Test, ön koşulu atlayan bir beceri açmaya çalışıyordu | Test düzeltildi |
 | Kayıt aktarımı testi görevi tamamlamıyordu | Test, bir hedefi eksik bırakıyordu | Test düzeltildi |
 | Hava durumu determinizm testi kısa pencerede ayırt edemiyordu | 300 saniyede hava durumu değişmiyordu | Pencere 1200 saniyeye çıkarıldı |
+| Yeni yan etkinlik testi çöktü | Test, süresi dolmayan bir etkinliğin dolduğunu varsayıp boş sonuç vektörüne erişiyordu | Beklenti 180 saniyelik süreye göre düzeltildi, erişim koşulla korundu |
 
 ## 3. Kullanıcının bilgisayarında çalıştırılacak testler
 

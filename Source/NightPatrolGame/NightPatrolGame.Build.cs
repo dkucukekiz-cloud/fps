@@ -15,7 +15,12 @@ public class NightPatrolGame : ModuleRules
 			"Engine",
 			"InputCore",
 			"NightPatrol",
-			"NightPatrolHero"
+			"NightPatrolHero",
+			"NightPatrolAI",
+			"NightPatrolAudio",
+			"NightPatrolMissions",
+			"NightPatrolUI",
+			"NightPatrolWorld"
 		});
 	}
 }

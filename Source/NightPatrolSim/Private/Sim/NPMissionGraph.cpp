@@ -654,6 +654,18 @@ FNPSideActivityTickResult FNPSideActivityDirector::Tick(double DeltaSeconds, con
 	return Result;
 }
 
+int32 FNPSideActivityDirector::AddActivity(ENPSideActivityKind Kind, const FVector& Location, double TimeLimitSeconds)
+{
+	FNPSideActivityInstance Instance;
+	Instance.InstanceId = NextInstanceId++;
+	Instance.Kind = Kind;
+	Instance.Location = Location;
+	Instance.TimeLimitSeconds = (TimeLimitSeconds > 0.0) ? TimeLimitSeconds : GetTimeLimitSeconds(Kind);
+	Instance.ElapsedSeconds = 0.0;
+	Active.push_back(Instance);
+	return Instance.InstanceId;
+}
+
 int32 FNPSideActivityDirector::Resolve(int32 InstanceId, bool bSucceeded)
 {
 	for (size_t Index = 0; Index < Active.size(); ++Index)

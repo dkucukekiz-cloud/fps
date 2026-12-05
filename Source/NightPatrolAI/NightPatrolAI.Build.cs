@@ -17,7 +17,10 @@ public class NightPatrolAI : ModuleRules
 			"NavigationSystem",
 			"GameplayTasks",
 			"NightPatrol",
-			"NightPatrolSim"
+			"NightPatrolSim",
+			"NightPatrolHero",
+			"NightPatrolMissions",
+			"NightPatrolWorld"
 		});
 	}
 }

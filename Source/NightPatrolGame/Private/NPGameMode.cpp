@@ -3,14 +3,14 @@
 #include "NPGameMode.h"
 #include "NPPlayerController.h"
 #include "Core/NPGameInstance.h"
-#include "GameFramework/HUD.h"
+#include "NPHUD.h"
 #include "NPHeroCharacter.h"
 
 ANPGameMode::ANPGameMode()
 {
 	DefaultPawnClass = ANPHeroCharacter::StaticClass();
 	PlayerControllerClass = ANPPlayerController::StaticClass();
-	HUDClass = AHUD::StaticClass();
+	HUDClass = ANPHUD::StaticClass();
 }
 
 void ANPGameMode::StartPlay()

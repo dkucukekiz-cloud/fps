@@ -219,6 +219,12 @@ public:
 	 */
 	static bool ApplyAttack(FNPHeroCombatState& State, const FNPCombatTuning& Tuning, const FNPHeroStats& Stats, FNPEnemyVitals& Enemy, FNPHitResult& OutResult);
 
+	/**
+	 * Books one landed attack on the hero: combo counter, combo timer, focus gain and the finisher
+	 * heal. Call once per attack that connects, even when it hits several enemies at once.
+	 */
+	static void RegisterHit(FNPHeroCombatState& State, const FNPCombatTuning& Tuning, const FNPHeroStats& Stats, const FNPAttackDef& Attack);
+
 	/** Damage of an attack against a target, without applying it. */
 	static double ComputeDamage(const FNPHeroCombatState& State, const FNPCombatTuning& Tuning, const FNPHeroStats& Stats, const FNPAttackDef& Attack, const FNPEnemyVitals& Enemy, bool* OutStealthHit = nullptr);
 

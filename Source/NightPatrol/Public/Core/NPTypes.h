@@ -51,16 +51,6 @@ enum class ENPDifficulty : uint8
 	Ultimate
 };
 
-/** Persistent state of a mission. */
-UENUM(BlueprintType)
-enum class ENPMissionProgressState : uint8
-{
-	Locked,
-	Available,
-	Active,
-	Completed
-};
-
 /** User settings. Persisted by UNPSettingsSubsystem. */
 USTRUCT(BlueprintType)
 struct NIGHTPATROL_API FNPSettings

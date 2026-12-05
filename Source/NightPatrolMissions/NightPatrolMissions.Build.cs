@@ -13,7 +13,9 @@ public class NightPatrolMissions : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
-			"NightPatrol"
+			"NightPatrol",
+			"NightPatrolSim",
+			"NightPatrolHero"
 		});
 	}
 }

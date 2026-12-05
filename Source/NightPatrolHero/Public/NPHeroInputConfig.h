@@ -54,6 +54,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Combat")
 	TObjectPtr<UInputAction> HeavyAttackAction;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Combat")
+	TObjectPtr<UInputAction> WebShotAction;
+
+	/** Needs a full focus bar. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Combat")
+	TObjectPtr<UInputAction> FinisherAction;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Interaction")
 	TObjectPtr<UInputAction> InteractAction;
 

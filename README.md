@@ -5,7 +5,7 @@
 **Platform:** Windows PC
 **Tür:** Açık dünya, aksiyon, macera, süper kahraman
 
-> **Durum: Aşama 1 (altyapı). Bu proje tamamlanmış bir oyun değildir.**
+> **Durum: Aşama 2 (oynanış sistemleri yazıldı). Bu proje tamamlanmış bir oyun değildir.**
 > Kaynak kod, yapılandırma, betikler ve belgeler hazırdır. Henüz karakter modeli, animasyon, harita, ses, müzik ve diğer varlıklar yoktur. Oyun bu haliyle derlenip oynanamaz; ilk oynanabilir sürüm için aşağıdaki adımların uygulanması gerekir.
 
 ## 1. Şu anda ne var
@@ -13,13 +13,17 @@
 | Var | Yok |
 | --- | --- |
 | UE 5.8 proje yapısı ve 9 C++ modülü | Derlenmiş oyun veya `.exe` |
-| Ağ sallanma fiziği (test edilmiş) | Karakter modeli, iskelet, animasyonlar |
-| Bağlantı noktası seçimi (test edilmiş) | Ağın görseli |
-| Şehir yerleşim üreticisi (test edilmiş, 3238 bina) | Şehrin sahne hâline getirilmesi |
+| Ağ sallanma fiziği (test edilmiş) | Ağın görseli |
+| Bağlantı noktası seçimi (test edilmiş) | İp köşe sarma |
+| Şehir yerleşim üreticisi (test edilmiş, 3238 bina) | Gerçek bina modelleri ve sokak öğeleri |
+| Şehir kurucu ve gökyüzü denetleyicisi (derlenmedi) | Şehrin ışıklandırılması, hava durumu görselleri |
 | Kayıt sistemi, ayarlar, oyun akışı | Harita (`.umap`) ve Blueprint'ler |
-| Kahraman sınıfı, kamera, girdi | Duvar hareketleri, dövüş, Spider-Sense |
-| Kurulum, derleme, test, paketleme, yedekleme betikleri | Görevler, düşman AI, ses, müzik, UI |
-| 29 ana bilgisayar testi (hepsi geçti) | UE otomasyon testlerinin çalıştırılması |
+| Kahraman sınıfı, kamera, girdi | Karakter modeli, iskelet, animasyonlar |
+| Dövüş kuralları, Spider-Sense, ağır çekim (test edilmiş) | Dövüş animasyonları, düşman görselleri |
+| Görevler, ilerleme, düşman AI, zaman/hava durumu, trafik (test edilmiş) | Görev akışları, yol bulma, trafik ve yaya varlıkları |
+| Dünya, görev, AI, ses ve HUD modülleri (derlenmedi) | Ses ve müzik içeriği, menüler, harita |
+| Kurulum, derleme, test, paketleme, yedekleme betikleri | Betiklerin ve iş akışlarının çalıştırılması |
+| 123 ana bilgisayar testi (hepsi geçti) | UE otomasyon testlerinin çalıştırılması |
 
 Ayrıntılı durum: `Documentation/Raporlar/GelistirmeRaporu_2026-12-05.md`
 
@@ -61,9 +65,10 @@ Betikler motoru `NP_ENGINE_ROOT` ortam değişkeninden veya varsayılan `C:\Prog
 Derleme başarılı olduktan sonra:
 
 1. **Harita:** `File > New Level > Basic` ile bir geliştirme haritası oluşturun ve `/Game/Maps/NightPatrol_Main` olarak kaydedin. Bu harita zemin ve bir PlayerStart içerir; geçici bir test alanıdır, nihai dünya değildir.
-2. **Oynanış:** Play düğmesine basın. Kahraman zeminde yürüyebilir, koşabilir ve zıplayabilir. Sağ fare tuşuyla ağ atılır; ancak henüz bina olmadığı için bağlanacak yüzey yoktur.
-3. **Kahraman modeli:** `BP_Hero` Blueprint'ini oluşturup `ANPHeroCharacter` sınıfından türetin ve iskeleti atayın (`Documentation/03_BlueprintTasarimi.md`).
-4. **Kalıcı harita:** `Project Settings > Maps & Modes` içinde başlangıç haritasını ayarlayın.
+2. **Şehir:** Haritaya bir `ANPCityBuilder` aktörü ekleyin; Play sırasında binaları üretir. İsteğe bağlı olarak bir `ANPSkyController` ekleyin (güneş ışığı, gökyüzü ışığı ve sis).
+3. **Oynanış:** Play düğmesine basın. Kahraman zeminde yürüyebilir, koşabilir ve zıplayabilir. Sağ fare tuşuyla ağ atılır; binalar varsa sallanma başlar. Dövüş için haritaya bir `ANPEnemySpawnGroup` ekleyin.
+4. **Kahraman modeli:** `BP_Hero` Blueprint'ini oluşturup `ANPHeroCharacter` sınıfından türetin ve iskeleti atayın (`Documentation/03_BlueprintTasarimi.md`).
+5. **Kalıcı harita:** `Project Settings > Maps & Modes` içinde başlangıç haritasını ayarlayın.
 
 ## 5. Kontroller (varsayılan)
 
@@ -74,6 +79,11 @@ Derleme başarılı olduktan sonra:
 | Space | Zıplama; sallanırken ağdan sıçrayarak bırakma |
 | Sağ fare tuşu (basılı) | Ağ at ve sallan; bırakınca ağdan çık |
 | Sol Shift | Sprint; sallanırken ağı kısalt |
+| Sol fare tuşu | Hafif saldırı zinciri; havada hava saldırısı |
+| E | Ağır saldırı zinciri |
+| Q | Ağ atışı |
+| F | Bitirici (tam odak gerekir) |
+| Sol Ctrl | Kaçınma |
 
 ## 6. Testler
 

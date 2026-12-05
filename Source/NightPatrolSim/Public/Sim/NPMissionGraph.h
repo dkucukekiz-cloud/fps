@@ -239,6 +239,13 @@ public:
 
 	FNPSideActivityTickResult Tick(double DeltaSeconds, const FVector& HeroPosition, FNPRandom& Random);
 
+	/**
+	 * Places one activity of a chosen kind at a chosen location (scripted events, mission design).
+	 * Does not count against MaxActive. TimeLimitSeconds <= 0 uses the kind's default limit.
+	 * Returns the instance id.
+	 */
+	int32 AddActivity(ENPSideActivityKind Kind, const FVector& Location, double TimeLimitSeconds = 0.0);
+
 	/** Marks an activity as finished. Returns its XP reward (0 when the id is unknown or already resolved). */
 	int32 Resolve(int32 InstanceId, bool bSucceeded);
 

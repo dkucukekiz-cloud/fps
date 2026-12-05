@@ -1,7 +1,9 @@
 // The playable hero: implementation.
 
 #include "NPHeroCharacter.h"
+#include "NPCombatComponent.h"
 #include "NPHeroInputConfig.h"
+#include "NPProgressionSubsystem.h"
 #include "NPSwingComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -67,6 +69,7 @@ ANPHeroCharacter::ANPHeroCharacter()
 	FollowCamera->FieldOfView = BaseFieldOfView;
 
 	SwingComponent = CreateDefaultSubobject<UNPSwingComponent>(TEXT("SwingComponent"));
+	CombatComponent = CreateDefaultSubobject<UNPCombatComponent>(TEXT("CombatComponent"));
 }
 
 void ANPHeroCharacter::BeginPlay()
@@ -81,11 +84,53 @@ void ANPHeroCharacter::BeginPlay()
 		}
 	}
 	ApplyUserSettings();
+
+	if (CombatComponent != nullptr)
+	{
+		if (UNPGameInstance* GameInstance = UNPGameInstance::Get(this))
+		{
+			if (UNPProgressionSubsystem* Progression = GameInstance->GetSubsystem<UNPProgressionSubsystem>())
+			{
+				CombatComponent->SetStats(Progression->GetStatsRef());
+				Progression->OnStatsChanged.AddDynamic(this, &ANPHeroCharacter::HandleStatsChanged);
+			}
+		}
+		CombatComponent->OnDefeated.AddDynamic(this, &ANPHeroCharacter::HandleHeroDefeated);
+	}
+}
+
+void ANPHeroCharacter::HandleStatsChanged()
+{
+	if (CombatComponent != nullptr)
+	{
+		if (UNPGameInstance* GameInstance = UNPGameInstance::Get(this))
+		{
+			if (UNPProgressionSubsystem* Progression = GameInstance->GetSubsystem<UNPProgressionSubsystem>())
+			{
+				CombatComponent->SetStats(Progression->GetStatsRef());
+			}
+		}
+	}
+}
+
+void ANPHeroCharacter::HandleHeroDefeated()
+{
+	if (UNPGameInstance* GameInstance = UNPGameInstance::Get(this))
+	{
+		GameInstance->SetGameFlowState(ENPGameFlowState::GameOver);
+	}
 }
 
 void ANPHeroCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	if (CombatComponent != nullptr)
+	{
+		const UCharacterMovementComponent* Movement = GetCharacterMovement();
+		CombatComponent->SetAirborne(Movement != nullptr && Movement->IsFalling());
+		CombatComponent->SetSwinging(SwingComponent != nullptr && SwingComponent->IsSwinging());
+	}
 
 	if (SwingComponent != nullptr)
 	{
@@ -154,6 +199,26 @@ void ANPHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInput->BindAction(SprintAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_SprintStarted);
 		EnhancedInput->BindAction(SprintAction, ETriggerEvent::Completed, this, &ANPHeroCharacter::Input_SprintCompleted);
 	}
+	if (LightAttackAction != nullptr)
+	{
+		EnhancedInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_LightAttack);
+	}
+	if (HeavyAttackAction != nullptr)
+	{
+		EnhancedInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_HeavyAttack);
+	}
+	if (WebShotAction != nullptr)
+	{
+		EnhancedInput->BindAction(WebShotAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_WebShot);
+	}
+	if (FinisherAction != nullptr)
+	{
+		EnhancedInput->BindAction(FinisherAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_Finisher);
+	}
+	if (DodgeAction != nullptr)
+	{
+		EnhancedInput->BindAction(DodgeAction, ETriggerEvent::Started, this, &ANPHeroCharacter::Input_Dodge);
+	}
 }
 
 void ANPHeroCharacter::EnsureInputAssets()
@@ -169,7 +234,12 @@ void ANPHeroCharacter::EnsureInputAssets()
 		&& InputConfig->LookAction != nullptr
 		&& InputConfig->JumpAction != nullptr
 		&& InputConfig->SwingAction != nullptr
-		&& InputConfig->SprintAction != nullptr)
+		&& InputConfig->SprintAction != nullptr
+		&& InputConfig->LightAttackAction != nullptr
+		&& InputConfig->HeavyAttackAction != nullptr
+		&& InputConfig->WebShotAction != nullptr
+		&& InputConfig->FinisherAction != nullptr
+		&& InputConfig->DodgeAction != nullptr)
 	{
 		ActiveMappingContext = InputConfig->MappingContext;
 		MoveAction = InputConfig->MoveAction;
@@ -177,6 +247,11 @@ void ANPHeroCharacter::EnsureInputAssets()
 		JumpAction = InputConfig->JumpAction;
 		SwingAction = InputConfig->SwingAction;
 		SprintAction = InputConfig->SprintAction;
+		LightAttackAction = InputConfig->LightAttackAction;
+		HeavyAttackAction = InputConfig->HeavyAttackAction;
+		WebShotAction = InputConfig->WebShotAction;
+		FinisherAction = InputConfig->FinisherAction;
+		DodgeAction = InputConfig->DodgeAction;
 		return;
 	}
 
@@ -218,6 +293,21 @@ void ANPHeroCharacter::EnsureInputAssets()
 
 	SprintAction = NewObject<UInputAction>(this, TEXT("IA_HeroSprint"));
 	Context->MapKey(SprintAction, EKeys::LeftShift);
+
+	LightAttackAction = NewObject<UInputAction>(this, TEXT("IA_HeroLightAttack"));
+	Context->MapKey(LightAttackAction, EKeys::LeftMouseButton);
+
+	HeavyAttackAction = NewObject<UInputAction>(this, TEXT("IA_HeroHeavyAttack"));
+	Context->MapKey(HeavyAttackAction, EKeys::E);
+
+	WebShotAction = NewObject<UInputAction>(this, TEXT("IA_HeroWebShot"));
+	Context->MapKey(WebShotAction, EKeys::Q);
+
+	FinisherAction = NewObject<UInputAction>(this, TEXT("IA_HeroFinisher"));
+	Context->MapKey(FinisherAction, EKeys::F);
+
+	DodgeAction = NewObject<UInputAction>(this, TEXT("IA_HeroDodge"));
+	Context->MapKey(DodgeAction, EKeys::LeftControl);
 
 	ActiveMappingContext = Context;
 }
@@ -342,4 +432,55 @@ void ANPHeroCharacter::Input_SprintCompleted(const FInputActionValue& Value)
 	{
 		Movement->MaxWalkSpeed = WalkSpeed;
 	}
+}
+
+void ANPHeroCharacter::Input_LightAttack(const FInputActionValue& Value)
+{
+	if (CombatComponent != nullptr)
+	{
+		CombatComponent->TryLightAttack();
+	}
+}
+
+void ANPHeroCharacter::Input_HeavyAttack(const FInputActionValue& Value)
+{
+	if (CombatComponent != nullptr)
+	{
+		CombatComponent->TryHeavyAttack();
+	}
+}
+
+void ANPHeroCharacter::Input_WebShot(const FInputActionValue& Value)
+{
+	if (CombatComponent != nullptr)
+	{
+		CombatComponent->TryWebShot();
+	}
+}
+
+void ANPHeroCharacter::Input_Finisher(const FInputActionValue& Value)
+{
+	if (CombatComponent != nullptr)
+	{
+		CombatComponent->TryFinisher();
+	}
+}
+
+void ANPHeroCharacter::Input_Dodge(const FInputActionValue& Value)
+{
+	if (CombatComponent == nullptr || !CombatComponent->TryDodge())
+	{
+		return;
+	}
+
+	// Dodge in the direction of the movement input; with no input, hop backwards.
+	FVector Direction = -GetActorForwardVector();
+	if (Controller != nullptr && !MoveInput.IsNearlyZero())
+	{
+		const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		Direction = (ForwardDirection * MoveInput.Y + RightDirection * MoveInput.X).GetSafeNormal();
+	}
+	LaunchCharacter(Direction * DodgeSpeed + FVector(0.0f, 0.0f, DodgeUpSpeed), true, false);
 }
